@@ -7,7 +7,7 @@ rm -f "$JETTY_START"
 
 DRY_RUN=$(/docker-entrypoint.sh "$@" --dry-run | tee /dev/stderr)
 DRY_RUN=$(echo "$DRY_RUN" \
-	| egrep '[^ ]*java .*org\.eclipse\.jetty\.xml\.XmlConfiguration ' \
+	| grep -E '[^ ]*java .*org\.eclipse\.jetty\.xml\.XmlConfiguration ' \
 	| sed -e 's/ -Djava.io.tmpdir=[^ ]*//g' -e 's/\\$//')
 echo "# JETTY_VERSION: $JETTY_VERSION" > "$JETTY_START"
 echo "exec $DRY_RUN" >> "$JETTY_START"
