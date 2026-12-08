@@ -43,7 +43,7 @@ pipeline {
       post {
         always {
           script{
-            currentBuild.description = "Build Cometd branch ${COMETD_BRANCH}, Jetty Version ${JETTY_VERSION}, jdk ${jdk}"
+            currentBuild.description = "Build jetty.docker branch ${JETTY_DOCKER_BRANCH}, Jetty Version ${JETTY_VERSION}, jdk ${jdk}"
           }
           junit testResults: '**/target/surefire-reports/*.xml'
         }
