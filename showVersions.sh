@@ -8,14 +8,14 @@ paths=( "${paths[@]%/}" )
 
 declare -A versionToPaths
 for path in "${paths[@]}"; do
-	version=$(cat "$path"/Dockerfile | grep -e "ENV JETTY_VERSION" | sed "s|.*ENV JETTY_VERSION \(.*\)|\1|")
+	version=$(grep -e "ENV JETTY_VERSION" "$path"/Dockerfile | sed "s|.*ENV JETTY_VERSION \(.*\)|\1|")
 	versionToPaths["$version"]+=" $path"
 done
 
 for version in "${!versionToPaths[@]}"; do
 	echo "Version: $version"
-	paths=( "${versionToPaths[$version]}" )
-	for path in $paths; do
+	read -r -a versionPaths <<< "${versionToPaths[$version]}"
+	for path in "${versionPaths[@]}"; do
 		echo "    - $path"
 	done
 done
