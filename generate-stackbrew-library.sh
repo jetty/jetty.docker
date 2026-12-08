@@ -3,7 +3,8 @@ set -ueo pipefail
 shopt -s globstar
 
 defaultJdk="jdk25"
-defaultVersions=("12.1" "11.0" "10.0" "9.4")
+# The minor series that owns the bare major tag, e.g. 12.1 owns "12".
+defaultVersions=("12.1")
 defaultImage="eclipse-temurin"
 excludedBases=("azul")
 
@@ -26,7 +27,7 @@ aliases=(
 
 cd "$(dirname "$(readlink -f "$BASH_SOURCE")")"
 paths=( $(find -mindepth 4 -maxdepth 5 -name "Dockerfile" | sed -e 's/\.\///' | sed -e 's/\/Dockerfile//' | sort -nr) )
-url='https://github.com/eclipse/jetty.docker.git'
+url='https://github.com/jetty/jetty.docker.git'
 
 cat <<-EOH
 	Maintainers: Lachlan Roberts <lachlan@webtide.com> (@lachlan-roberts),
@@ -65,7 +66,7 @@ for path in "${paths[@]}"; do
 
 	imageTag="${path##*/}"
 	remainingPath="${path%/*}"
-	jettyVersion="${remainingPath##*/}" # "9.2"
+	jettyVersion="${remainingPath##*/}" # "12.1"
 	baseImage="${remainingPath%/*}"
 
 	# We can't add a / in a tag so we must replace it.
