@@ -10,6 +10,20 @@ specifically in [docker-library/docs/jetty](https://github.com/docker-library/do
 
 The library definition files for the official jetty docker images can be found at [docker-library/official-images/library/jetty](https://github.com/docker-library/official-images/blob/master/library/jetty)
 
+## Adding or retiring a Jetty series
+
+```shell
+make add-version FROM=12.1 VERSION=12.2   # copy the image directories, then run update.sh
+make remove-version VERSION=12.0          # git rm the image directories
+```
+
+Neither target decides which series owns the unversioned tags (`12`, `latest`, `jdk25`); that is
+`defaultVersions` in `generate-stackbrew-library.sh` and it is edited by hand. `update.sh` takes the
+version list from Maven Central, so adding a series before its first release leaves the new
+directories on the old version. Commit before running `make library`: each entry's `GitCommit` comes
+from `git log`. Removing a series from the library file does not remove its tags from Docker Hub —
+the published images stay pullable, they just stop being rebuilt.
+
 ## Jetty 12 Migration Guide
 
 Jetty 12 can run with various different EE Environments.
