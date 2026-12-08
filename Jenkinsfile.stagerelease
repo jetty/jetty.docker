@@ -8,7 +8,7 @@ pipeline {
     timeout(time: 240, unit: 'MINUTES')
   }
   parameters {
-    string( defaultValue: '12.0.24', description: 'Jetty version to use to build jetty.docker project',
+    string( defaultValue: '', description: 'Jetty version for the jetty-client test dependency, empty uses the one in pom.xml',
         name: 'JETTY_VERSION' )
     string( defaultValue: 'jdk21', description: 'JDK to use (jdk8,jdk11,jdk17, jdk21)', name: 'JDK' )
     string( defaultValue: 'master', description: 'jetty.docker branch', name: 'JETTY_DOCKER_BRANCH' )
@@ -35,7 +35,7 @@ pipeline {
                 export REPOSITORY_URL="${STAGING_URL}"
                 bash ./update.sh
               '''
-              sh "mvn -s $GLOBAL_MVN_SETTINGS -V -B -U clean install -Dmaven.test.failure.ignore=true -fae -Djetty.version=${JETTY_VERSION}"
+              sh "mvn -s $GLOBAL_MVN_SETTINGS -V -B -U clean install -Dmaven.test.failure.ignore=true -fae ${JETTY_VERSION ? "-Djetty.version=$JETTY_VERSION" : ''}"
             }
           }
         }
