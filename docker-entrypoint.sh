@@ -29,7 +29,7 @@ fi
 : ${TMPDIR:=/tmp/jetty}
 [ -d "$TMPDIR" ] || mkdir -p $TMPDIR 2>/dev/null
 
-: ${JETTY_START:=$JETTY_BASE/jetty.start}
+: "${JETTY_START:=$JETTY_BASE/jetty.start}"
 
 case "$JAVA_OPTIONS" in
 	*-Djava.io.tmpdir=*) ;;
@@ -80,7 +80,7 @@ if expr "$*" : 'java .*/start\.jar.*$' >/dev/null ; then
 		EOWARN
 	fi
 
-	if [ -f $JETTY_START ] ; then
+	if [ -f "$JETTY_START" ] ; then
 
 		# Search for the Jetty Version comment in the jetty.start file.
 		JETTY_START_VERSION="$(
@@ -94,7 +94,7 @@ if expr "$*" : 'java .*/start\.jar.*$' >/dev/null ; then
 			/generate-jetty-start.sh "$@"
 
 		# If the start.d directory has been modified we need to regenerate jetty.start.
-		elif [ $JETTY_BASE/start.d -nt $JETTY_START ] ; then
+		elif [ "$JETTY_BASE/start.d" -nt "$JETTY_START" ] ; then
 			cat >&2 <<- EOWARN
 			********************************************************************
 			WARNING: The $JETTY_BASE/start.d directory has been modified since
@@ -106,14 +106,14 @@ if expr "$*" : 'java .*/start\.jar.*$' >/dev/null ; then
 			EOWARN
 			/generate-jetty-start.sh "$@"
 		fi
-		echo $(date +'%Y-%m-%d %H:%M:%S.000'):INFO:docker-entrypoint:jetty start from $JETTY_START
+		echo $(date +'%Y-%m-%d %H:%M:%S.000'):INFO:docker-entrypoint:jetty start from "$JETTY_START"
 	else
 		/generate-jetty-start.sh "$@"
 	fi
 
 	## The generate-jetty-start script always starts the jetty.start file with exec, so this command will exec Jetty.
   ## We need to do this because the file may have quoted arguments which cannot be read into a variable.
-  . $JETTY_START
+  . "$JETTY_START"
 fi
 
 if [ "${1##*/}" = java -a -n "$JAVA_OPTIONS" ] ; then
