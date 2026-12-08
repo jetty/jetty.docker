@@ -10,7 +10,7 @@ excludedBases=("azul")
 
 isDefaultVersion() {
 	for v in "${defaultVersions[@]}"; do
-		if [[ "$1" =~ ^"$v" ]]; then
+		if [[ "$1" =~ ^"$v"(\.|$) ]]; then
 			return 0
 		fi
 	done
