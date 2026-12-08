@@ -68,13 +68,14 @@ for path in "${paths[@]}"; do
 	if [[ $imageTag == *"alpine"* ]]; then
 		variant="alpine"
 	elif [[ $imageTag == *"slim"* ]]; then
-		variant="slim"
+		# A -slim tag means a Debian-slim base, which is apt-based.
+		variant="apt"
 	elif [[ $baseImage == "eclipse-temurin" ]]; then
-		variant="slim"
+		variant="apt"
 	elif [[ $baseImage == "amazoncorretto" ]]; then
 		variant="amazoncorretto"
 	elif [[ $baseImage == "azul/zulu-openjdk" ]]; then
-		variant="slim"
+		variant="apt"
 	elif [[ $baseImage == *"alpine"* ]]; then
 		variant="alpine"
 	else
