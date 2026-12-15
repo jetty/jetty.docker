@@ -158,3 +158,8 @@ for path in "${paths[@]}"; do
 	echo "Directory: $directory"
 	echo "GitCommit: $commit"
 done
+
+if [ -z "${tagsSeen[latest]:-}" ]; then
+	echo "no directory matched defaultImage/defaultVersions/defaultJdk; latest and the bare version tags would be missing." >&2
+	exit 1
+fi
