@@ -10,6 +10,10 @@ specifically in [docker-library/docs/jetty](https://github.com/docker-library/do
 
 The library definition files for the official jetty docker images can be found at [docker-library/official-images/library/jetty](https://github.com/docker-library/official-images/blob/master/library/jetty)
 
+Every image is built `FROM` a base tag pinned only to a JDK major version
+(`eclipse-temurin:21-jdk`), so the operating system underneath follows upstream and can change —
+Ubuntu 24.04 to 26.04, for example — without a Jetty release.
+
 ## Adding or retiring a Jetty series
 
 ```shell
