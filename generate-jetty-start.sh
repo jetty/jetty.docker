@@ -9,12 +9,17 @@ DRY_RUN=$(/docker-entrypoint.sh "$@" --dry-run | tee /dev/stderr)
 DRY_RUN=$(echo "$DRY_RUN" \
 	| grep -E '[^ ]*java .*org\.eclipse\.jetty\.xml\.XmlConfiguration ' \
 	| sed -e 's/ -Djava.io.tmpdir=[^ ]*//g' -e 's/\\$//')
+
+# The filter yields nothing unless the dry run printed a command to exec.
+if [ -z "$DRY_RUN" ]; then
+	echo "jetty dry run failed:"
+	exit 1
+fi
+
 echo "# JETTY_VERSION: $JETTY_VERSION" > "$JETTY_START"
 echo "exec $DRY_RUN" >> "$JETTY_START"
 
-# If jetty.start doesn't have content then the dry-run failed.
 if ! [ -s "$JETTY_START" ]; then
-	echo "jetty dry run failed:"
-	echo "$DRY_RUN" | awk '/\\$/ { printf "%s", substr($0, 1, length($0)-1); next } 1'
+	echo "jetty start file could not be written: $JETTY_START"
 	exit 1
 fi
