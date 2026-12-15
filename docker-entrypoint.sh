@@ -71,10 +71,10 @@ if expr "$*" : 'java .*/start\.jar.*$' >/dev/null ; then
 		esac
 	done
 
-	if [ $(whoami) != "jetty" ]; then
+	if [ "$(id -un 2>/dev/null)" != "jetty" ]; then
 		cat >&2 <<- EOWARN
 			********************************************************************
-			WARNING: User is $(whoami)
+			WARNING: Running as uid $(id -u), not the 'jetty' user
 			         The user should be (re)set to 'jetty' in the Dockerfile
 			********************************************************************
 		EOWARN
