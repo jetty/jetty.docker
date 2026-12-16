@@ -1,8 +1,9 @@
 MAKEFLAGS += -j4
 
-# Grouping holds a target's output back until it finishes, which for a single
-# image means a silent build, so ask for it only when there is more than one.
-ifneq ($(words $(MAKECMDGOALS)),1)
+# Grouping holds a target's output back until it finishes, so a lone target is
+# streamed instead. all and build are aggregates and are grouped like the rest.
+ONE_TARGET := $(if $(filter 1,$(words $(MAKECMDGOALS))),$(filter-out all build,$(MAKECMDGOALS)))
+ifeq ($(ONE_TARGET),)
 MAKEFLAGS += --output-sync=target
 endif
 
