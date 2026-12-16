@@ -1,3 +1,5 @@
+MAKEFLAGS += -j4 --output-sync=target
+
 VERSIONS = $(foreach df,$(wildcard */*/*/Dockerfile) $(wildcard */*/*/*/Dockerfile),$(df:%/Dockerfile=%))
 
 all: build
