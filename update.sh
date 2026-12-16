@@ -112,7 +112,7 @@ for path in "${paths[@]}"; do
 	fi
 
 	# Maintain the existing base image tag.
-	prevTag=$(grep -e "FROM $baseImage" "$path"/Dockerfile | sed "s|.*FROM $baseImage:\([^ ]\+\)|\1|")
+	prevTag=$(sed -n "s|^FROM $baseImage:\([^ ]\+\).*|\1|p" "$path"/Dockerfile)
 	if [ -z "$prevTag" ]; then
 		echo >&2 "Unable to read the $baseImage tag from $path/Dockerfile"
 		exit 1
