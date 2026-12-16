@@ -18,8 +18,9 @@ COMMAND=$(echo "$DRY_RUN" \
 	| grep -E '[^ ]*java .*org\.eclipse\.jetty\.xml\.XmlConfiguration ' \
 	| sed -e 's/ -Djava.io.tmpdir=[^ ]*//g' -e 's/\\$//')
 
-# A dry run can succeed without printing a command to exec, for a custom
-# main.class or a partial --dry-run. The empty exec leaves start.jar to the entrypoint.
+# A dry run can succeed without printing a command to exec, for a custom main.class
+# or a partial --dry-run. The empty exec leaves start.jar to the entrypoint, which
+# does not apply JETTY_PROPERTIES on that path.
 echo "# JETTY_VERSION: $JETTY_VERSION" > "$JETTY_START"
 echo "exec $COMMAND" >> "$JETTY_START"
 
