@@ -48,7 +48,7 @@ if expr "$*" : 'java .*/start\.jar.*$' >/dev/null ; then
 			--create-start-ini |\
 			--create-startd |\
 			--download |\
-			--dry-run |\
+			--dry-run* |\
 			--exec-print |\
 			--help |\
 			--info |\
