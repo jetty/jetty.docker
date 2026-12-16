@@ -7,9 +7,9 @@
 ```
 
 - Writes every `<base>/<version>/<tag>/Dockerfile` from the `baseDockerfile-*` templates.
-- Edit the templates, never a generated file.
+- Edit the templates, never a generated file. The `FROM` tag is the one exception, read back
+  out of the old Dockerfile so a hand edit survives.
 - Each series resolves to its newest release on Maven Central.
-- The `FROM` tag is read back out of the old Dockerfile, so a hand edit survives.
 
 ## Generating the Library File
 
@@ -19,8 +19,9 @@
 
 - Writes the file docker-library consumes as `library/jetty`, on stdout.
 - Commit the image directories first. Each entry's `GitCommit` comes from `git log`.
-- `defaultVersions` decides which series owns the unversioned tags such as `12` and `latest`.
-  It is edited by hand, and nothing else chooses it.
+- `defaultVersions` holds one series per major line and decides which owns bare tags like `12`.
+  Append a new major line rather than replacing the entry, or the old line loses its tags.
+- `defaultJdk` and `defaultImage` choose which variant owns `latest`.
 - An `arches` file in an image directory sets that entry's `Architectures` line.
 
 ## Adding or Removing an Image
@@ -38,7 +39,10 @@ $EDITOR eclipse-temurin/12.2/jdk21/Dockerfile     # set the FROM tag
   `update.sh` writes that tag back, so the edit survives. Forget it and the new directory
   silently ships the tag you copied from.
 - Add or trim an `arches` file when the base image is not amd64 and arm64v8.
-- Removing an image is `git rm -r` on its directory.
+- Removing an image is `git rm -r` on its directory. If it supplied a default, update
+  `defaultJdk` or `defaultVersions` with it, or the library file exits 1.
+- A series added before its first release stays on the version it was copied from, and the
+  library file then exits 1 with its tags claimed by the new directory.
 
 ## Staged Release Testing
 

@@ -3,7 +3,7 @@ set -ueo pipefail
 shopt -s globstar
 
 defaultJdk="jdk25"
-# The minor series that owns the bare major tag, e.g. 12.1 owns "12".
+# One entry per major line, naming the series that owns its bare tags. Append, never replace.
 defaultVersions=("12.1")
 defaultImage="eclipse-temurin"
 excludedBases=("azul")
