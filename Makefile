@@ -27,24 +27,4 @@ update:
 library:
 	@docker run --rm --user $$(id -u):$$(id -g) -v $$(pwd):/work -w /work buildpack-deps ./generate-stackbrew-library.sh
 
-add-version:
-	@test -n "$(VERSION)" -a -n "$(FROM)" || { echo >&2 "usage: make add-version FROM=12.1 VERSION=12.2"; exit 1; }
-	@test -n "$(strip $(wildcard */$(FROM)) $(wildcard */*/$(FROM)))" || { echo >&2 "no directories for $(FROM)"; exit 1; }
-	@set -e; for d in $(wildcard */$(FROM)) $(wildcard */*/$(FROM)); do \
-		dest="$${d%/$(FROM)}/$(VERSION)"; \
-		test ! -e "$$dest" || { echo >&2 "$$dest already exists"; exit 1; }; \
-		cp -a "$$d" "$$dest"; \
-		echo "created $$dest"; \
-	done
-	$(MAKE) update
-	@echo
-	@echo "Now decide whether $(VERSION) owns the unversioned tags:"
-	@echo "  generate-stackbrew-library.sh -> defaultVersions"
-
-remove-version:
-	@test -n "$(VERSION)" || { echo >&2 "usage: make remove-version VERSION=12.0"; exit 1; }
-	@test -n "$(strip $(wildcard */$(VERSION)) $(wildcard */*/$(VERSION)))" || { echo >&2 "no directories for $(VERSION)"; exit 1; }
-	git rm -r -q -- $(wildcard */$(VERSION)) $(wildcard */*/$(VERSION))
-	@grep -q 'defaultVersions=.*"$(VERSION)' generate-stackbrew-library.sh && echo >&2 "warning: defaultVersions still names $(VERSION); the unversioned tags would disappear from the library file" || true
-
-.PHONY: all build update library add-version remove-version $(VERSIONS)
+.PHONY: all build update library $(VERSIONS)
