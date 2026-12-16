@@ -1,4 +1,10 @@
-MAKEFLAGS += -j4 --output-sync=target
+MAKEFLAGS += -j4
+
+# Grouping holds a target's output back until it finishes, which for a single
+# image means a silent build, so ask for it only when there is more than one.
+ifneq ($(words $(MAKECMDGOALS)),1)
+MAKEFLAGS += --output-sync=target
+endif
 
 VERSIONS = $(foreach df,$(wildcard */*/*/Dockerfile) $(wildcard */*/*/*/Dockerfile),$(df:%/Dockerfile=%))
 
