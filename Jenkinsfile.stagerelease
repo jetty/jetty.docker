@@ -26,8 +26,8 @@ pipeline {
     stage("Build jetty.docker"){
       steps{
         timeout( time: 240, unit: 'MINUTES' ) {
-          withEnv(["JAVA_HOME=${ tool "$jdk" }",
-                   "PATH+MAVEN=${ tool "$jdk" }/bin:${tool "maven3"}/bin",
+          withEnv(["JAVA_HOME=${ tool params.JDK }",
+                   "PATH+MAVEN=${ tool params.JDK }/bin:${tool "maven3"}/bin",
                    "MAVEN_OPTS=-Xms6g -Xmx8g -Djava.awt.headless=true"]) {
             configFileProvider(
                 [configFile(fileId: 'oss-settings.xml', variable: 'GLOBAL_MVN_SETTINGS')]) {
@@ -43,7 +43,7 @@ pipeline {
       post {
         always {
           script{
-            currentBuild.description = "Build jetty.docker branch ${JETTY_DOCKER_BRANCH}, Jetty Version ${JETTY_VERSION}, jdk ${jdk}"
+            currentBuild.description = "Build jetty.docker branch ${JETTY_DOCKER_BRANCH}, Jetty Version ${JETTY_VERSION}, jdk ${params.JDK}"
           }
           junit testResults: '**/target/surefire-reports/*.xml'
         }
