@@ -68,6 +68,7 @@ if [ ${#AVAILABLE_JETTY_VERSIONS[@]} -eq 0 ]; then
 	exit 1
 fi
 
+skipped=
 for path in "${paths[@]}"; do
 	imageTag="${path##*/}"
 	remainingPath="${path%/*}"
