@@ -9,6 +9,12 @@ endif
 
 VERSIONS = $(foreach df,$(wildcard */*/*/Dockerfile) $(wildcard */*/*/*/Dockerfile),$(df:%/Dockerfile=%))
 
+# update rewrites the files the builds read, so order it first when both are
+# asked for. The builds still run in parallel with each other.
+ifneq ($(filter update,$(MAKECMDGOALS)),)
+$(VERSIONS) library: | update
+endif
+
 all: build
 
 build: $(VERSIONS)
