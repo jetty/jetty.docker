@@ -15,12 +15,14 @@ if [ $STATUS -ne 0 ]; then
 fi
 
 COMMAND=$(echo "$DRY_RUN" \
-	| grep -E '[^ ]*java .*org\.eclipse\.jetty\.xml\.XmlConfiguration ' \
+	| grep -E '^[^ ]*java ' \
 	| sed -e 's/ -Djava.io.tmpdir=[^ ]*//g' -e 's/\\$//')
 
-# A dry run can succeed without printing a command to exec, for a custom main.class
-# or a partial --dry-run. The empty exec leaves start.jar to the entrypoint, which
-# does not apply JETTY_PROPERTIES on that path.
+if [ -z "$COMMAND" ]; then
+	echo "jetty dry run printed no command to exec" >&2
+	exit 1
+fi
+
 echo "# JETTY_VERSION: $JETTY_VERSION" > "$JETTY_START"
 echo "exec $COMMAND" >> "$JETTY_START"
 
