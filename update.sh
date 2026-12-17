@@ -74,6 +74,11 @@ for path in "${paths[@]}"; do
 	jettyVersion="${remainingPath##*/}" # "12.1"
 	baseImage="${remainingPath%/*}"
 
+	if [ ! -d "$path" ]; then
+		echo >&2 "No such image directory: $path"
+		exit 1
+	fi
+
 	# Select the variant of the baseDockerfile to use.
 	if [[ $imageTag == *"alpine"* ]]; then
 		variant="alpine"
@@ -90,6 +95,7 @@ for path in "${paths[@]}"; do
 		variant="alpine"
 	else
 		echo >&2 "No baseDockerfile variant for $path"
+		skipped=1
 		continue
 	fi
 
@@ -105,11 +111,6 @@ for path in "${paths[@]}"; do
 	fi
 
 	echo "Update $path - $fullVersion - $variant"
-
-	if [ ! -d "$path" ]; then
-		echo >&2 "No such image directory: $path"
-		exit 1
-	fi
 
 	# Maintain the existing base image tag.
 	prevTag=$(sed -n "s|^FROM $baseImage:\([^ ]\+\).*|\1|p" "$path"/Dockerfile)
@@ -131,3 +132,8 @@ for path in "${paths[@]}"; do
 	# Update repository URL.
 	sed -ri 's|^(ENV JETTY_TGZ_URL) .*|\1 '"$JETTY_HOME_URL"'|; ' "$path/Dockerfile"
 done
+
+if [ -n "$skipped" ]; then
+	echo >&2 "Some directories were skipped, see above"
+	exit 1
+fi
