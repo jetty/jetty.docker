@@ -51,6 +51,14 @@ if [ ${#paths[@]} -eq 0 ]; then
 	paths=( $(find -mindepth 4 -maxdepth 5 -name "Dockerfile" | sed -e 's/\.\///' | sed -e 's/\/Dockerfile//' | sort -nr) )
 fi
 paths=( "${paths[@]%/}" )
+
+for path in "${paths[@]}"; do
+	if [ ! -d "$path" ]; then
+		echo >&2 "No such image directory: $path"
+		exit 1
+	fi
+done
+
 REPOSITORY_URL="${REPOSITORY_URL:=https://repo1.maven.org/maven2/org/eclipse/jetty}"
 JETTY_HOME_URL="$REPOSITORY_URL/jetty-home/\$JETTY_VERSION/jetty-home-\$JETTY_VERSION.tar.gz"
 MAVEN_METADATA_URL="$REPOSITORY_URL/jetty-server/maven-metadata.xml"
@@ -74,11 +82,6 @@ for path in "${paths[@]}"; do
 	remainingPath="${path%/*}"
 	jettyVersion="${remainingPath##*/}" # "12.1"
 	baseImage="${remainingPath%/*}"
-
-	if [ ! -d "$path" ]; then
-		echo >&2 "No such image directory: $path"
-		exit 1
-	fi
 
 	# Select the variant of the baseDockerfile to use.
 	if [[ $imageTag == *"alpine"* ]]; then
