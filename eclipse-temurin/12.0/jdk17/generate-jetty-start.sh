@@ -15,7 +15,7 @@ if [ $STATUS -ne 0 ]; then
 fi
 
 COMMAND=$(echo "$DRY_RUN" \
-	| grep -E '^[^ ]*java ' \
+	| grep -E "^('[^']*java'|[^ ]*java) " \
 	| sed -e 's/ -Djava.io.tmpdir=[^ ]*//g' -e 's/\\$//')
 
 if [ -z "$COMMAND" ]; then
