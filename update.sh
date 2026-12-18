@@ -57,6 +57,13 @@ for path in "${paths[@]}"; do
 		echo >&2 "No such image directory: $path"
 		exit 1
 	fi
+
+	remainingPath="${path%/*}"
+	baseImage="${remainingPath%/*}"
+	if [ -z "$(sed -n "s|^FROM $baseImage:\([^ ]\+\).*|\1|p" "$path"/Dockerfile)" ]; then
+		echo >&2 "Unable to read the $baseImage tag from $path/Dockerfile"
+		exit 1
+	fi
 done
 
 REPOSITORY_URL="${REPOSITORY_URL:=https://repo1.maven.org/maven2/org/eclipse/jetty}"
