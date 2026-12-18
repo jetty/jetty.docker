@@ -3,13 +3,14 @@ set -ueo pipefail
 shopt -s globstar
 
 defaultJdk="jdk25"
-defaultVersions=("12.1" "11.0" "10.0" "9.4")
+# One entry per major line, naming the series that owns its bare tags. Append, never replace.
+defaultVersions=("12.1")
 defaultImage="eclipse-temurin"
 excludedBases=("azul")
 
 isDefaultVersion() {
 	for v in "${defaultVersions[@]}"; do
-		if [[ "$1" =~ ^"$v" ]]; then
+		if [[ "$1" =~ ^"$v"(\.|$) ]]; then
 			return 0
 		fi
 	done
@@ -17,16 +18,9 @@ isDefaultVersion() {
 	return 1
 }
 
-declare -A aliases
-aliases=(
-	[eclipse-temurin-12.1-jdk25]='latest jdk25'
-	[eclipse-temurin-12.1-jdk21]='jdk21'
-	[eclipse-temurin-12.1-jdk17]='jdk17'
-)
-
 cd "$(dirname "$(readlink -f "$BASH_SOURCE")")"
 paths=( $(find -mindepth 4 -maxdepth 5 -name "Dockerfile" | sed -e 's/\.\///' | sed -e 's/\/Dockerfile//' | sort -nr) )
-url='https://github.com/eclipse/jetty.docker.git'
+url='https://github.com/jetty/jetty.docker.git'
 
 cat <<-EOH
 	Maintainers: Lachlan Roberts <lachlan@webtide.com> (@lachlan-roberts),
@@ -61,11 +55,14 @@ for path in "${paths[@]}"; do
 
 	directory="$path"
 	commit="$(git log -1 --format='format:%H' -- "$directory")"
+	if [ -z "$commit" ]; then
+		echo "$directory has no commit; commit it before generating the library file." >&2
+		exit 1
+	fi
 	fullVersion="$(grep -m1 'ENV JETTY_VERSION ' "$directory/Dockerfile" | cut -d' ' -f3)"
 
 	imageTag="${path##*/}"
 	remainingPath="${path%/*}"
-	jettyVersion="${remainingPath##*/}" # "9.2"
 	baseImage="${remainingPath%/*}"
 
 	# We can't add a / in a tag so we must replace it.
@@ -137,13 +134,18 @@ for path in "${paths[@]}"; do
 		fi
 	done
 
-	# Output custom aliases
-	# e.g. latest, jre7, jre8
-	reference="$baseImage-$jettyVersion-$imageTag"
-	if [ ${#aliases[$reference]} -gt 0 ]; then
-		for va in ${aliases[$reference]}; do
-			addTag "$va"
-		done
+	# The default image at the default version owns the unversioned tags.
+	# e.g. latest, jdk25, jdk21
+	if [ "$baseImage" = "$defaultImage" ] && isDefaultVersion "$fullVersion" && [[ "$imageTag" != *alpine* ]]; then
+		if [ "$imageTag" = "$defaultJdk" ]; then
+			addTag "latest"
+		fi
+		addTag "$imageTag"
+	fi
+
+	if [ ${#tags[@]} -eq 0 ]; then
+		echo "$directory produced no tags; another directory claimed them all." >&2
+		exit 1
 	fi
 
 	echo
@@ -156,3 +158,8 @@ for path in "${paths[@]}"; do
 	echo "Directory: $directory"
 	echo "GitCommit: $commit"
 done
+
+if [ -z "${tagsSeen[latest]:-}" ]; then
+	echo "no directory matched defaultImage/defaultVersions/defaultJdk; latest and the bare version tags would be missing." >&2
+	exit 1
+fi

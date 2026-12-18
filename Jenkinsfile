@@ -13,11 +13,6 @@ pipeline {
       options { timeout( time: 240, unit: 'MINUTES' ) }
       steps {
         mavenBuild( "jdk21", "clean verify" )
-        script {
-          if ( env.BRANCH_NAME == 'master' )
-          {
-          }
-        }
       }
     }
   }

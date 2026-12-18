@@ -10,6 +10,9 @@ specifically in [docker-library/docs/jetty](https://github.com/docker-library/do
 
 The library definition files for the official jetty docker images can be found at [docker-library/official-images/library/jetty](https://github.com/docker-library/official-images/blob/master/library/jetty)
 
+Regenerating the images, the library file and adding or removing an image are covered in
+[MAINTAINING.md](MAINTAINING.md).
+
 ## Jetty 12 Migration Guide
 
 Jetty 12 can run with various different EE Environments.
